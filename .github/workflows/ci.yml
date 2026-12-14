@@ -2,7 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
+
+env:
+  IMAGE: ghcr.io/nabilkadouri/quiz-api
 
 jobs:
   build:
@@ -15,6 +18,16 @@ jobs:
       - name: Connexion au registry GitHub
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
       - name: Compiler l'image
-        run: docker build -t ghcr.io/nabilkadouri/quiz-api:latest ./api
-      - name: Publier l'image
-        run: docker push ghcr.io/nabilkadouri/quiz-api:latest
+        run: docker build -t $IMAGE:${{ github.sha }} ./api
+      - name: Publier avec le SHA
+        run: docker push $IMAGE:${{ github.sha }}
+      - name: Publier latest
+        if: github.ref_name == 'main'
+        run: |
+          docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
+          docker push $IMAGE:latest
+      - name: Publier dev
+        if: github.ref_name == 'dev'
+        run: |
+          docker tag $IMAGE:${{ github.sha }} $IMAGE:dev
+          docker push $IMAGE:dev
