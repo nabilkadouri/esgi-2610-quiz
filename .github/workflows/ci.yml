@@ -11,10 +11,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v7
+        with:
+            fetch-depth: 0
       - name: Connexion au registry GitHub
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
       - name: Compiler l'image
@@ -31,3 +33,22 @@ jobs:
         run: |
           docker tag quiz-api $IMAGE:dev
           docker push $IMAGE:dev
+
+      - name: Installer Node
+        if: github.ref_name == 'main'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Calculer la version
+        if: github.ref_name == 'main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx -y semantic-release@26 --branches main --plugins @semantic-release/commit-analyzer
+      - name: Publier la version
+        if: github.ref_name == 'main'
+        run: |
+          TAG=$(git tag --points-at HEAD 'v*')
+          if [ -n "$TAG" ]; then
+            docker tag quiz-api $IMAGE:${TAG#v}
+            docker push $IMAGE:${TAG#v}
+          fi
