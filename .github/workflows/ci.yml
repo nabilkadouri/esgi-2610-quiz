@@ -18,16 +18,16 @@ jobs:
       - name: Connexion au registry GitHub
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
       - name: Compiler l'image
-        run: docker build -t $IMAGE:${{ github.sha }} ./api
-      - name: Publier avec le SHA
-        run: docker push $IMAGE:${{ github.sha }}
-      - name: Publier latest
+        run: docker build -t quiz-api ./api
+      - name: Publier latest et le SHA
         if: github.ref_name == 'main'
         run: |
-          docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
+          docker tag quiz-api $IMAGE:latest
+          docker tag quiz-api $IMAGE:${{ github.sha }}
           docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
       - name: Publier dev
         if: github.ref_name == 'dev'
         run: |
-          docker tag $IMAGE:${{ github.sha }} $IMAGE:dev
+          docker tag quiz-api $IMAGE:dev
           docker push $IMAGE:dev
