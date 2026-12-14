@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Connexion au registry GitHub
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Compiler l'image
+        run: docker build -t ghcr.io/nabilkadouri/quiz-api:latest ./api
+      - name: Publier l'image
+        run: docker push ghcr.io/nabilkadouri/quiz-api:latest
