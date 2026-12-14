@@ -7,7 +7,7 @@ COPY package.json yarn.lock ./
 RUN yarn
 
 COPY src ./src
-COPY tsconfig.json ./
+COPY tsconfig.json eslint.config.mjs ./
 
 EXPOSE 3000
 CMD ["yarn", "dev"]

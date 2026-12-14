@@ -21,6 +21,8 @@ jobs:
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
       - name: Compiler l'image
         run: docker build -t quiz-api ./api
+      - name: Verifier le code (lint)
+        run: docker run --rm quiz-api yarn lint
       - name: Publier latest et le SHA
         if: github.ref_name == 'main'
         run: |
