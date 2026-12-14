@@ -1,5 +1,5 @@
 name: Local
 variables:
   - name: api
-    value: http://localhost:3001/api
+    value: http://localhost:3000/api
     description: ""
