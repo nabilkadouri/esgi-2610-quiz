@@ -1,0 +1,33 @@
+name: quiz-test
+
+services:
+  db:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: example
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  bruno:
+    image: node:26-alpine
+    working_dir: /app/bruno
+    volumes:
+      - ./bruno:/app/bruno
+    command: npx -y @usebruno/cli run --global-env-var api=http://api:3000/api
+    depends_on:
+      api:
+        condition: service_healthy

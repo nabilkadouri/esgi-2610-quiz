@@ -1,7 +1,8 @@
 import express from "express";
 import { createQuiz } from "../controllers/quizzes";
 import { checkUser } from "../middlewares/checkUser";
+import { validateQuiz } from "../middlewares/validateQuiz";
 
 export const quizzesRouter = express.Router();
 
-quizzesRouter.post("/", checkUser, createQuiz); // create quiz
+quizzesRouter.post("/", validateQuiz, checkUser, createQuiz); // create quiz

@@ -1,0 +1,14 @@
+name: Tests
+
+# A chaque push, peu importe la branche
+on: push
+
+jobs:
+  bruno:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lancer l'API et les tests Bruno
+        run: docker compose -f compose.test.yml up --build --exit-code-from bruno
