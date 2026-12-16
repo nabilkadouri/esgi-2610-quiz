@@ -9,7 +9,7 @@ export async function createUser(req: express.Request, res: express.Response) {
   const input = new UserInput(req.body);
   const inputErrors = await validate(input);
   if (inputErrors.length > 0) {
-    res.status(400).json(inputErrors);
+    return res.status(400).json(inputErrors);
   }
 
   const entity = new User();
@@ -33,7 +33,7 @@ export async function createToken(req: express.Request, res: express.Response) {
   const existingUser = await User.findOneBy({ email: req.body.email });
 
   if (!existingUser) {
-    return res.status(401).json({ message: "Invalid credentials" });
+    return res.status(400).json({ message: "invalid credentials" });
   }
 
   const hashedPassword = createHash("sha256")
@@ -41,7 +41,7 @@ export async function createToken(req: express.Request, res: express.Response) {
     .digest("hex");
 
   if (hashedPassword !== existingUser.password) {
-    return res.status(401).json({ message: "Invalid credentials" });
+    return res.status(400).json({ message: "invalid credentials" });
   }
 
   const token = sign(
@@ -52,12 +52,6 @@ export async function createToken(req: express.Request, res: express.Response) {
     },
   );
 
-  const cookies = new Cookies(req, res);
-  cookies.set("token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 24 * 60 * 60 * 1000,
-  });
   res.status(200).json({
     token,
   });

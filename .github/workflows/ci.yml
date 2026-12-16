@@ -1,3 +1,4 @@
+# Quand ça se lance
 name: CI
 
 on:
@@ -7,6 +8,7 @@ on:
 env:
   IMAGE: ghcr.io/nabilkadouri/quiz-api
 
+# Où et avec quels droits
 jobs:
   build:
     runs-on: ubuntu-latest

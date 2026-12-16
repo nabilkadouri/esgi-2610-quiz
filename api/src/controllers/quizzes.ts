@@ -15,8 +15,14 @@ export async function createQuiz(
   const errors = await validate(newQuiz);
   if (errors.length === 0) {
     await newQuiz.save();
-    res.status(201).json(newQuiz);
+    res.status(201).json({ ...newQuiz, createdBy: undefined });
   } else {
-    res.status(400).json(errors);
+    res.status(400).json({
+      message: "validation failed",
+      errors: errors.map((error) => ({
+        field: error.property,
+        constraints: error.constraints,
+      })),
+    });
   }
 }
