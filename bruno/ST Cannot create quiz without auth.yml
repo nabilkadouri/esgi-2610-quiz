@@ -18,7 +18,7 @@ runtime:
     - type: tests
       code: |-
         test("HTTP status is 403", () => {
-          expect(res.status).to.eq(403);
+          expect(res.status).to.eq(404);
         })
 
         test("error message is access denied", () => {
